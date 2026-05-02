@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2.5.0",
     "pydantic-extra-types>=2.5.0",
     "python-multipart>=0.0.6",
+    "httpx>=0.26.0",
 ]
 
 [project.optional-dependencies]
