@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
 from typing import List, Optional
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -209,7 +209,7 @@ class AllergenBase(BaseModel):
 
 
 class AllergenCreate(AllergenBase):
-    id: UUID = Field(default_factory=UUID)
+    id: UUID = Field(default_factory=uuid4)
 
 
 class AllergenUpdate(BaseModel):
