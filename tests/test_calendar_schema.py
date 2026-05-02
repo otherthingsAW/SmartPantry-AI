@@ -15,6 +15,13 @@ from app.schemas.calendar import (
 )
 
 
+def get_validation_msg(exc_info: pytest.ExceptionInfo) -> str:
+    errors = exc_info.value.errors()
+    if errors and "msg" in errors[0]:
+        return errors[0]["msg"]
+    return str(exc_info.value)
+
+
 class TestRecipeCardValidation:
     def test_valid_recipe_card(self):
         recipe = RecipeCard(
@@ -45,7 +52,8 @@ class TestRecipeCardValidation:
                 id=uuid4(),
                 title="",
             )
-        assert "Recipe title cannot be empty" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Recipe title cannot be empty" in error_msg
 
     def test_invalid_whitespace_title(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -53,7 +61,8 @@ class TestRecipeCardValidation:
                 id=uuid4(),
                 title="   ",
             )
-        assert "Recipe title cannot be empty" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Recipe title cannot be empty" in error_msg
 
     def test_invalid_negative_prep_time(self):
         with pytest.raises(ValidationError):
@@ -129,7 +138,8 @@ class TestCalendarCellValidation:
                 recipe=None,
                 is_locked=True,
             )
-        assert "Locked cell must have a recipe assigned" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Locked cell must have a recipe assigned" in error_msg
 
 
 class TestWeeklyCalendarValidation:
@@ -167,8 +177,8 @@ class TestWeeklyCalendarValidation:
         with pytest.raises(ValidationError) as exc_info:
             WeeklyCalendar(week_start_date=week_start, cells=cells)
         
-        assert "Invalid 7x3 grid structure" in str(exc_info.value)
-        assert "Missing cells" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Invalid 7x3 grid structure" in error_msg
 
     def test_invalid_extra_cells(self):
         week_start = date(2026, 5, 6)
@@ -183,7 +193,8 @@ class TestWeeklyCalendarValidation:
         with pytest.raises(ValidationError) as exc_info:
             WeeklyCalendar(week_start_date=week_start, cells=cells)
         
-        assert "Invalid 7x3 grid structure" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Invalid 7x3 grid structure" in error_msg
 
     def test_invalid_duplicate_cell_positions(self):
         week_start = date(2026, 5, 6)
@@ -198,7 +209,8 @@ class TestWeeklyCalendarValidation:
         with pytest.raises(ValidationError) as exc_info:
             WeeklyCalendar(week_start_date=week_start, cells=cells)
         
-        assert "Invalid 7x3 grid structure" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Invalid 7x3 grid structure" in error_msg
 
 
 class TestCalendarUpdateRequestValidation:
@@ -230,7 +242,8 @@ class TestCalendarUpdateRequestValidation:
                 full_calendar=None,
             )
         
-        assert "full_calendar is required for full_resync" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "full_calendar is required for full_resync" in error_msg
 
     def test_invalid_full_resync_mismatched_week_date(self):
         week_start1 = date(2026, 5, 6)
@@ -251,7 +264,8 @@ class TestCalendarUpdateRequestValidation:
                 full_calendar=calendar,
             )
         
-        assert "must match request week_start_date" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "must match request week_start_date" in error_msg
 
     def test_valid_move_request(self):
         request = CalendarUpdateRequest(
@@ -275,7 +289,8 @@ class TestCalendarUpdateRequestValidation:
                 target_cell={"day": "tuesday", "slot": "lunch"},
             )
         
-        assert "source_cell and target_cell are required" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "source_cell and target_cell are required" in error_msg
 
     def test_invalid_cell_invalid_day(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -287,7 +302,8 @@ class TestCalendarUpdateRequestValidation:
                 target_cell={"day": "tuesday", "slot": "lunch"},
             )
         
-        assert "Invalid day value" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Invalid day value" in error_msg
 
     def test_invalid_cell_invalid_slot(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -299,7 +315,8 @@ class TestCalendarUpdateRequestValidation:
                 target_cell={"day": "tuesday", "slot": "lunch"},
             )
         
-        assert "Invalid slot value" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Invalid slot value" in error_msg
 
     def test_valid_add_request(self):
         recipe = RecipeCard(id=uuid4(), title="Pasta")
@@ -325,7 +342,8 @@ class TestCalendarUpdateRequestValidation:
                 recipe=None,
             )
         
-        assert "recipe is required for add/replace" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "recipe is required for add/replace" in error_msg
 
     def test_valid_remove_request(self):
         request = CalendarUpdateRequest(

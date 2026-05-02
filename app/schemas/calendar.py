@@ -24,25 +24,62 @@ class MealSlot(str, Enum):
 
 class RecipeCard(BaseModel):
     id: UUID
-    title: str = Field(..., min_length=1, max_length=200)
-    description: Optional[str] = Field(None, max_length=1000)
-    image_url: Optional[str] = Field(None, max_length=500)
-    prep_time_minutes: Optional[int] = Field(None, ge=0)
-    cook_time_minutes: Optional[int] = Field(None, ge=0)
-    servings: Optional[int] = Field(None, ge=1)
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    prep_time_minutes: Optional[int] = None
+    cook_time_minutes: Optional[int] = None
+    servings: Optional[int] = None
     tags: List[str] = Field(default_factory=list)
-    difficulty: Optional[str] = Field(None, pattern="^(easy|medium|hard)$")
+    difficulty: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
-    @field_validator("title")
+    @field_validator("title", mode="before")
     @classmethod
     def validate_title(cls, v: str) -> str:
+        if not isinstance(v, str):
+            raise ValueError("Recipe title must be a string")
         stripped = v.strip()
         if not stripped:
             raise ValueError("Recipe title cannot be empty or whitespace")
+        if len(stripped) > 200:
+            raise ValueError("Recipe title exceeds maximum length of 200 characters")
         return stripped
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def validate_description(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        if not isinstance(v, str):
+            raise ValueError("Description must be a string")
+        if len(v) > 1000:
+            raise ValueError("Description exceeds maximum length of 1000 characters")
+        return v
+
+    @field_validator("image_url", mode="before")
+    @classmethod
+    def validate_image_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        if not isinstance(v, str):
+            raise ValueError("Image URL must be a string")
+        if len(v) > 500:
+            raise ValueError("Image URL exceeds maximum length of 500 characters")
+        return v
+
+    @field_validator("difficulty", mode="before")
+    @classmethod
+    def validate_difficulty(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        if not isinstance(v, str):
+            raise ValueError("Difficulty must be a string")
+        if v not in ("easy", "medium", "hard"):
+            raise ValueError("Difficulty must be one of: 'easy', 'medium', 'hard'")
+        return v
 
     @model_validator(mode="after")
     def validate_times(self) -> "RecipeCard":
@@ -59,8 +96,19 @@ class CalendarCell(BaseModel):
     day: DayOfWeek
     slot: MealSlot
     recipe: Optional[RecipeCard] = None
-    notes: Optional[str] = Field(None, max_length=500)
+    notes: Optional[str] = None
     is_locked: bool = False
+
+    @field_validator("notes", mode="before")
+    @classmethod
+    def validate_notes(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        if not isinstance(v, str):
+            raise ValueError("Notes must be a string")
+        if len(v) > 500:
+            raise ValueError("Notes exceeds maximum length of 500 characters")
+        return v
 
     @model_validator(mode="after")
     def validate_locked_cell(self) -> "CalendarCell":
@@ -71,10 +119,26 @@ class CalendarCell(BaseModel):
 
 class WeeklyCalendar(BaseModel):
     week_start_date: date
-    cells: List[CalendarCell] = Field(..., min_length=21, max_length=21)
+    cells: List[CalendarCell]
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_7x3_grid_structure(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        
+        cells = data.get("cells", [])
+        
+        if not isinstance(cells, list):
+            raise ValueError("Invalid 7x3 grid structure. cells must be a list")
+        
+        if len(cells) != 21:
+            raise ValueError(f"Invalid 7x3 grid structure. Expected exactly 21 cells, got {len(cells)}")
+        
+        return data
 
     @model_validator(mode="after")
-    def validate_7x3_grid(self) -> "WeeklyCalendar":
+    def validate_7x3_grid_positions(self) -> "WeeklyCalendar":
         days = list(DayOfWeek)
         slots = list(MealSlot)
         

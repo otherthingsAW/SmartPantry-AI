@@ -13,6 +13,13 @@ from app.schemas.ingredients import (
 )
 
 
+def get_validation_msg(exc_info: pytest.ExceptionInfo) -> str:
+    errors = exc_info.value.errors()
+    if errors and "msg" in errors[0]:
+        return errors[0]["msg"]
+    return str(exc_info.value)
+
+
 class TestIngredientTagValidation:
     def test_valid_ingredient_tag(self):
         tag = IngredientTag(
@@ -42,7 +49,8 @@ class TestIngredientTagValidation:
                 id=uuid4(),
                 name="",
             )
-        assert "Ingredient name cannot be empty" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Ingredient name cannot be empty" in error_msg
 
     def test_invalid_whitespace_name(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -50,7 +58,8 @@ class TestIngredientTagValidation:
                 id=uuid4(),
                 name="   ",
             )
-        assert "Ingredient name cannot be empty" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Ingredient name cannot be empty" in error_msg
 
     def test_invalid_negative_quantity(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -59,7 +68,8 @@ class TestIngredientTagValidation:
                 name="Milk",
                 quantity=-100.0,
             )
-        assert "Quantity cannot be negative" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "Quantity cannot be negative" in error_msg
 
     def test_name_stripping(self):
         tag = IngredientTag(
@@ -102,7 +112,8 @@ class TestIngredientSyncRequestValidation:
                 user_id=uuid4(),
                 sync_items=[],
             )
-        assert "List should have at least 1 item" in str(exc_info.value)
+        error_msg = get_validation_msg(exc_info)
+        assert "non-empty list" in error_msg
 
     def test_invalid_action_value(self):
         with pytest.raises(ValidationError):
