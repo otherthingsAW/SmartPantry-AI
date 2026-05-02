@@ -12,6 +12,21 @@ from app.schemas.calendar import (
     CalendarUpdateRequest,
     CalendarUpdateResponse,
 )
+from app.schemas.health_profile import (
+    DietRestrictionSeverity,
+    AllergenCategory,
+    DietRestrictionType,
+    UserHealthProfileBase,
+    UserHealthProfileCreate,
+    UserHealthProfileUpdate,
+    UserHealthProfile,
+    AllergenBase,
+    AllergenCreate,
+    AllergenUpdate,
+    Allergen,
+    UserAllergensResponse,
+    HealthProfileResponse,
+)
 
 __all__ = [
     "IngredientTag",
@@ -24,4 +39,17 @@ __all__ = [
     "WeeklyCalendar",
     "CalendarUpdateRequest",
     "CalendarUpdateResponse",
+    "DietRestrictionSeverity",
+    "AllergenCategory",
+    "DietRestrictionType",
+    "UserHealthProfileBase",
+    "UserHealthProfileCreate",
+    "UserHealthProfileUpdate",
+    "UserHealthProfile",
+    "AllergenBase",
+    "AllergenCreate",
+    "AllergenUpdate",
+    "Allergen",
+    "UserAllergensResponse",
+    "HealthProfileResponse",
 ]

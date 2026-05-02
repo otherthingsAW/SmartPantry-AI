@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import ingredients, calendar
+from app.routers import ingredients, calendar, health_profile
 
 app = FastAPI(
     title="SmartPantry AI API",
@@ -9,6 +9,7 @@ app = FastAPI(
 
 app.include_router(ingredients.router, prefix="/api/v1", tags=["ingredients"])
 app.include_router(calendar.router, prefix="/api/v1", tags=["calendar"])
+app.include_router(health_profile.router, prefix="/api/v1", tags=["health-profile"])
 
 
 @app.get("/health")
